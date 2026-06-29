@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Portfolio</title>
+    <style>
+        /* CSSカスタム変数によるカラーテーマ設計 */
+        :root {
+            --bg-color: #060608;
+            --card-bg: #111115;
+            --card-border: #1e1e24;
+            --text-color: #f4f4f7;
+            --text-muted: #8e8e9f;
+            --accent-color: #e2b842; /* シネマティックゴールド */
+            --accent-hover: #f5d061;
+            --danger-color: #f43f5e;
+            --glass-bg: rgba(17, 17, 21, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        /* 共通のリセットとベーススタイル */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* スクロールバーのデザイン */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a35;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        /* 🔒 パスコード保護画面（セッション保存機能付き） */
+        #passcodeScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #030304;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
+        }
+        
+        .passcode-box {
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            padding: 50px 40px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .passcode-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px auto;
+            color: var(--accent-color);
+        }
+
+        .passcode-box h2 {
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .passcode-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .passcode-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .passcode-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            text-align: center;
+            background: #09090b;
+            border: 1px solid #2e2e38;
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .passcode-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(226, 184, 98, 0.15);
+        }
+
+        .passcode-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            letter-spacing: 2px;
+        }
+
+        .passcode-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .passcode-btn:active {
+            transform: scale(0.98);
+        }
+
+        .error-message-box {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 15px;
+            display: none;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* 🎬 メインコンテンツのヘッダー */
+        header {
+            padding: 100px 20px 60px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        header h1 span {
+            color: var(--accent-color);
+            position: relative;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header-line {
+            width: 60px;
+            height: 3px;
+            background: var(--accent-color);
+            margin: 30px auto 0 auto;
+            border-radius: 2px;
+        }
+
+        /* メインギャラリーコンテナ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px 120px 40px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .gallery.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 25px;
+            }
+            .container {
+                padding: 0 20px 80px 20px;
+            }
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* 作品カードデザイン */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s, box-shadow 0.4s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .thumbnail-container {
+            width: 100%;
+            position: relative;
+            padding-top: 56.25%; /* 16:9比率 */
+            background: #15151a;
+            overflow: hidden;
+        }
+
+        .card-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.06);
+        }
+
+        /* ホバー時の映画調再生オーバーレイ */
+        .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-icon-circle {
+            width: 70px;
+            height: 70px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(226, 184, 66, 0.6);
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover .play-icon-circle {
+            transform: scale(1);
+        }
+
+        /* SVGの三角形再生マーク */
+        .play-icon-circle svg {
+            width: 28px;
+            height: 28px;
+            fill: #000;
+            margin-left: 4px;
+        }
+
+        .card-content {
+            padding: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--text-color);
+            transition: color 0.3s;
+        }
+
+        .card:hover .card-title {
+            color: var(--accent-color);
+        }
+
+        /* 🎬 シネマティック動画再生モーダル（ポップアップ） */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 3, 4, 0.97);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            width: 92%;
+            max-width: 1100px;
+            aspect-ratio: 16/9;
+            background: #000;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: -55px;
+            right: 0;
+            color: #fff;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s;
+        }
+
+        .close-modal-btn:hover {
+            color: var(--accent-color);
+        }
+
+        /* ステータス表示（読み込み中・エラー） */
+        .status-container {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(226, 184, 66, 0.1);
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            margin: 0 auto 20px auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-text {
+            color: var(--text-muted);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .error-badge {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--danger-color);
+            padding: 15px 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            font-weight: 600;
+        }
+
+        /* フッター */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            border-top: 1px solid var(--card-border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🔒 パスコード画面 -->
+    <div id="passcodeScreen">
+        <div class="passcode-box">
+            <!-- 鍵アイコン (SVG) -->
+            <svg class="passcode-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <h2>Protected Area</h2>
+            <p>この先を閲覧するにはパスコードが必要です</p>
+            
+            <div class="passcode-input-container">
+                <input type="password" id="passcodeInput" class="passcode-input" placeholder="••••" maxlength="12">
+            </div>
+            
+            <button onclick="checkPasscode()" class="passcode-btn">UNLOCK PORTFOLIO</button>
+            <div id="errorMsgBox" class="error-message-box">パスコードが正しくありません</div>
+        </div>
+    </div>
+
+    <!-- 🎬 ポートフォリオ本編 -->
+    <header>
+        <div class="header-content">
+            <h1>FILM & <span>VISION</span></h1>
+            <p>Cinematic Video Creator Portfolio</p>
+            <div class="header-line"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- ギャラリー表示エリア -->
+        <div class="gallery" id="portfolioGallery">
+            <div class="status-container" id="statusContainer">
+                <div class="loading-spinner"></div>
+                <p class="status-text">作品データを取得中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 動画再生モーダル -->
+    <div class="modal" id="videoModal" onclick="closeVideo()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="close-modal-btn" onclick="closeVideo()">
+                <!-- 閉じるアイコン -->
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                CLOSE
+            </button>
+            <iframe id="modalIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Visual Portfolio. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // 🔑 設定：パスコード
+        const CORRECT_PASSCODE = "1234";
+
+        // セッションチェック（同じブラウザで一度ロック解除していれば、再読み込み時に再入力を省く）
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('portfolio_unlocked') === 'true') {
+                document.getElementById('passcodeScreen').style.display = 'none';
+                fetchPortfolioData();
+            }
+        });
+
+        // パスコードチェック関数
+        function checkPasscode() {
+            const input = document.getElementById('passcodeInput').value;
+            const errorBox = document.getElementById('errorMsgBox');
+            const screen = document.getElementById('passcodeScreen');
+
+            if (input === CORRECT_PASSCODE) {
+                // セッションストレージに解除ステータスを格納
+                sessionStorage.setItem('portfolio_unlocked', 'true');
+                
+                // フェードアウト効果で解除
+                screen.style.opacity = '0';
+                setTimeout(() => {
+                    screen.style.visibility = 'hidden';
+                    screen.style.display = 'none';
+                }, 600);
+
+                // 解除に成功したらデータを読み込み
+                fetchPortfolioData();
+            } else {
+                errorBox.style.display = 'block';
+                document.getElementById('passcodeInput').value = '';
+                // 3秒後にエラーメッセージをフェードアウト
+                setTimeout(() => {
+                    errorBox.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Enterキー入力にも対応
+        document.getElementById('passcodeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkPasscode();
+        });
+
+
+        // 🔄 自動URL最適化処理（Googleドライブ、Amazon、通常URLに対応）
+        function sanitizeImageUrl(url) {
+            if (!url) return 'https://via.placeholder.com/1200x675/15151a/8e8e9f?text=No+Image';
+            
+            // すでに直リンク用の外部画像URL（UnsplashやAmazon、ドライブ直リンク）であればそのまま使用
+            if (url.includes('googleusercontent.com') || url.includes('media-amazon.com') || url.includes('images-amazon.com')) {
+                return url;
+            }
+
+            // Googleドライブの通常共有リンクだった場合の置換処理
+            const matchD = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (matchD && matchD[1]) {
+                return `https://lh3.googleusercontent.com/d/${matchD[1]}`;
+            }
+            
+            const matchId = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (matchId && matchId[1]) {
+                return `https://lh3.googleusercontent.com/d/${matchId[1]}`;
+            }
+
+            return url;
+        }
+
+        // YouTube URLの埋め込み用への最適化
+        function sanitizeYoutubeUrl(url) {
+            if (!url) return '';
+            if (url.includes('youtube.com/embed/')) return url;
+
+            // 通常のPC視聴リンク (watch?v=...)
+            const matchV = url.match(/[?&]v=([a-zA-Z0-9_-]+)/);
+            if (matchV && matchV[1]) {
+                return `https://www.youtube.com/embed/${matchV[1]}`;
+            }
+
+            // スマホや短縮リンク (youtu.be/...)
+            const matchShort = url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/);
+            if (matchShort && matchShort[1]) {
+                return `https://www.youtube.com/embed/${matchShort[1]}`;
+            }
+
+            // Shorts動画リンク (youtube.com/shorts/...)
+            const matchShorts = url.match(/\/shorts\/([a-zA-Z0-9_-]+)/);
+            if (matchShorts && matchShorts[1]) {
+                return `https://www.youtube.com/embed/${matchShorts[1]}`;
+            }
+
+            return url;
+        }
+
+        // 📥 同一フォルダの data.json からデータを非同期取得して画面に配置
+        function fetchPortfolioData() {
+            const gallery = document.getElementById('portfolioGallery');
+            const statusContainer = document.getElementById('statusContainer');
+
+            // ./data.json からデータをフェッチ
+            fetch('./data.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(items => {
+                    // ステータスをクリアして表示を準備
+                    gallery.innerHTML = '';
+                    
+                    if (!items || items.length === 0) {
+                        gallery.innerHTML = `
+                            <div class="status-container">
+                                <p class="status-text">作品データがまだ登録されていません。</p>
+                            </div>
+                        `;
+                        gallery.classList.add('loaded');
+                        return;
+                    }
+
+                    // 取得した作品データをループしてカードを生成
+                    items.forEach(item => {
+                        const cleanImg = sanitizeImageUrl(item.imgUrl);
+                        const cleanVideo = sanitizeYoutubeUrl(item.videoUrl);
+
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.onclick = () => openVideo(cleanVideo);
+
+                        card.innerHTML = `
+                            <div class="thumbnail-container">
+                                <img src="${cleanImg}" alt="${item.title}" class="card-img" loading="lazy">
+                                <div class="play-overlay">
+                                    <div class="play-icon-circle">
+                                        <!-- 再生三角マーク -->
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <h3 class="card-title">${item.title}</h3>
+                            </div>
+                        `;
+                        gallery.appendChild(card);
+                    });
+
+                    // ギャラリーをフェードイン表示
+                    gallery.classList.add('loaded');
+                })
+                .catch(error => {
+                    console.error('Fetching error:', error);
+                    gallery.innerHTML = `
+                        <div class="status-container">
+                            <span class="error-badge">データの読み込みに失敗しました</span>
+                            <p class="status-text" style="margin-top: 15px;">同じフォルダに "data.json" ファイルが正しく配置されているか確認してください。</p>
+                        </div>
+                    `;
+                    gallery.classList.add('loaded');
+                });
+        }
+
+        // モーダルを開いて自動再生を開始
+        function openVideo(videoUrl) {
+            if (!videoUrl) return;
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('modalIframe');
+            
+            // 音声付き自動再生パラメータを追加
+            iframe.src = `${videoUrl}?autoplay=1&rel=0`;
+            modal.classList.add('active');
+            
+            // 背景スクロールを防止
+            document.body.style.overflow = 'hidden';
+        }
+
+        // モーダルを閉じて動画をストップ
+        function closeVideo() {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('modalIframe');
+            
+            iframe.src = "";
+            modal.classList.remove('active');
+            
+            // 背景スクロールを元に戻す
+            document.body.style.overflow = '';
+        }
+    </script>
+</body>
+</html>
